@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Science Exam Pro Max Ultra</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+body{min-height:100vh;display:flex;justify-content:center;align-items:center;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);overflow:hidden;color:white;}
+body::before,body::after{content:"";position:absolute;border-radius:50%;filter:blur(60px);opacity:0.6;}
+body::before{width:300px;height:300px;background:#00f2ff55;top:10%;left:10%;animation:move 6s infinite alternate;}
+body::after{width:400px;height:400px;background:#ff00ff33;bottom:10%;right:10%;animation:move2 7s infinite alternate;}
+@keyframes move{to{transform:translate(120px,80px);}}
+@keyframes move2{to{transform:translate(-120px,-90px);}}
+.container{width:92%;max-width:750px;background:rgba(255,255,255,0.08);backdrop-filter:blur(20px);border-radius:20px;padding:25px;box-shadow:0 0 40px rgba(0,255,255,0.2);z-index:10;}
+h1{text-align:center;text-shadow:0 0 10px cyan;margin-bottom:10px;}
+input{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:none;outline:none;}
+button{width:100%;padding:12px;margin-top:10px;border:none;border-radius:10px;background:#00c3ff;color:black;font-weight:bold;cursor:pointer;}
+#timer{text-align:center;margin:10px;color:yellow;}
+.progress{height:10px;background:rgba(255,255,255,0.2);border-radius:10px;margin:10px 0;}
+.progress-bar{height:100%;width:0%;background:cyan;transition:0.3s;}
+.question{font-size:16px;margin:15px 0;}
+.btn{display:block;width:100%;margin:8px 0;padding:12px;border:none;border-radius:12px;background:rgba(255,255,255,0.1);color:white;cursor:pointer;}
+.btn:hover{background:rgba(0,255,255,0.2);transform:scale(1.05);}
+.correct{background:green !important;}
+.wrong{background:red !important;}
+#score{text-align:center;font-size:24px;margin-top:15px;color:yellow;}
+.certificate{margin-top:15px;padding:15px;border:2px dashed cyan;text-align:center;}
+.confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;}
+</style>
+</head>
+<body>
+<div class="container" id="loginBox">
+<h1>🔐 Student Login</h1>
+<input id="name" placeholder="Enter your full name" />
+<input id="roll" placeholder="Enter Roll Number" />
+<button onclick="startQuiz()">Start Exam 🚀</button>
+</div>
+<div class="container" id="quizBox" style="display:none;">
+<h1>🔬 SCIENCE EXAM PRO MAX ULTRA</h1>
+<div id="timer">Time: 15s</div>
+<div class="progress"><div class="progress-bar" id="bar"></div></div>
+<div id="quiz"></div>
+<button onclick="nextQ()">Next ➡</button>
+<div id="score"></div>
+</div>
+<canvas class="confetti" id="confetti"></canvas>
+<script>
+const students={"2001":"Jyoti Moyade","2002":"Ojas Garg","2003":"Admin1","2004":"Admin2"};
+let quiz=[
+{q:"Science is defined as?",o:["Magic","Questioning world","Guessing","Story"],a:1},
+{q:"Learning symbol?",o:["Butterfly","Car","Stone","Phone"],a:0},
+{q:"Flying idea came from?",o:["Bird wings","Fish","Cars","Rocks"],a:0},
+{q:"Science fields are?",o:["Connected","Separate","Fake","None"],a:0},
+{q:"Early time used?",o:["Sun shadow","Clock","Mobile","Watch"],a:0},
+{q:"Day night caused by?",o:["Earth rotation","Moon","Sun stop","Cloud"],a:0},
+{q:"Eclipse caused by?",o:["Shadows","Rain","Wind","Fire"],a:0},
+{q:"Litmus from?",o:["Lichens","Rose","Leaf","Soil"],a:0},
+{q:"Acid taste?",o:["Sour","Sweet","Bitter","Hot"],a:0},
+{q:"Base feel?",o:["Slippery","Dry","Hard","Cold"],a:0},
+{q:"Vinegar acid?",o:["Acetic","Citric","Lactic","Nitric"],a:0},
+{q:"Tamarind acid?",o:["Tartaric","Acetic","Base","Salt"],a:0},
+{q:"Curd acid?",o:["Lactic","Acetic","Base","Water"],a:0},
+{q:"Turmeric in base?",o:["Red","Blue","Green","Black"],a:0},
+{q:"Neutralization?",o:["Salt+water","A+A","B+B","None"],a:0},
+{q:"Ant bite remedy?",o:["Baking soda","Sugar","Salt","Oil"],a:0},
+{q:"Curiosity is?",o:["Important","Bad","Useless","None"],a:0},
+{q:"Science covers?",o:["Micro-macro","Only earth","Only sky","Only plants"],a:0},
+{q:"Time measured by?",o:["Sun shadow","Clock","Phone","Watch"],a:0},
+{q:"Earth motion gives?",o:["Day-night","Rain","Wind","Storm"],a:0},
+{q:"Indicator is?",o:["Color change","Sound","Heat","Weight"],a:0},
+{q:"Litmus is from?",o:["Lichens","Rose","Tree","Soil"],a:0},
+{q:"Neutral substance?",o:["No change","Always acid","Always base","Fire"],a:0},
+{q:"Blue litmus in acid?",o:["Red","Blue","Green","Black"],a:0},
+{q:"Red litmus in base?",o:["Blue","Red","Green","Yellow"],a:0},
+{q:"Olfactory indicator?",o:["Smell change","Color","Light","Sound"],a:0},
+{q:"P.C Ray is?",o:["Chemist","Doctor","Teacher","Farmer"],a:0},
+{q:"Ant bite treat?",o:["Baking soda","Sugar","Oil","Water"],a:0},
+{q:"Acid soil treated with?",o:["Lime","Water","Salt","Sand"],a:0},
+{q:"Factory waste should be?",o:["Neutralized","Dumped","Ignored","Burned"],a:0}
+];
+let i=0,score=0,t=15,interval,player="",roll="";
+function startQuiz(){player=document.getElementById("name").value.trim();roll=document.getElementById("roll").value.trim();if(!students[roll]){alert("Invalid Roll Number");return;}if(students[roll]!==player){alert("Name mismatch");return;}quiz.sort(()=>Math.random()-0.5);document.getElementById("loginBox").style.display="none";document.getElementById("quizBox").style.display="block";load();}
+function timer(){clearInterval(interval);t=15;interval=setInterval(()=>{t--;document.getElementById("timer").innerText="Time: "+t;if(t==0)nextQ();},1000);}
+function load(){let q=quiz[i];let html="<div class='question'>Q"+(i+1)+". "+q.q+"</div>";q.o.forEach((x,idx)=>{html+=`<button class='btn' onclick='check(${idx})'>${x}</button>`});document.getElementById("quiz").innerHTML=html;document.getElementById("bar").style.width=(i/quiz.length*100)+"%";timer();}
+function check(x){let btn=document.querySelectorAll(".btn");if(x==quiz[i].a){btn[x].classList.add("correct");score++;}else{btn[x].classList.add("wrong");score-=0.25;btn[quiz[i].a].classList.add("correct");}}
+function nextQ(){i++;if(i<quiz.length){load();}else{clearInterval(interval);document.getElementById("quiz").innerHTML="";document.getElementById("timer").innerHTML="";document.getElementById("bar").style.width="100%";let final=Math.max(0,score);document.getElementById("score").innerHTML="🎉 Score: "+final+"/"+quiz.length+"<div class='certificate'>🏆 Certificate: "+player+"</div>";if(final==quiz.length){startConfetti();}}}
+function startConfetti(){const canvas=document.getElementById("confetti");const ctx=canvas.getContext("2d");canvas.width=window.innerWidth;canvas.height=window.innerHeight;let pieces=Array.from({length:200},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,v:Math.random()*5}));function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);pieces.forEach(p=>{p.y+=p.v;if(p.y>canvas.height)p.y=0;ctx.fillStyle="hsl("+Math.random()*360+",100%,50%)";ctx.fillRect(p.x,p.y,5,5);});requestAnimationFrame(draw);}draw();}
+</script>
+</body>
+</html>
